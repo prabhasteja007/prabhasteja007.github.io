@@ -274,6 +274,15 @@ footer{padding-block:24px 44px;text-align:center;font:400 12px var(--mono);lette
         <div class="tags"><span>PyTorch</span><span>SQL Server</span><span>Power BI</span></div>
         <a class="more" href="https://github.com/prabhasteja007/Plant-Disease-Classification" target="_blank" rel="noopener">View code <span>→</span></a>
       </article>
+      <article class="proj tile" data-tags="ds dl">
+        <span class="kind">Team project · Generative AI</span>
+        <div class="screen"><canvas data-viz="drone" aria-hidden="true"></canvas><span class="tag">Street sweep · <b>●</b> survivor</span><span class="hint">hover to refly</span></div>
+        <h3>Search-and-Rescue Drone with a Vision AI</h3>
+        <p>A simulated drone flies a disaster city it has never seen, covers every street, and uses a small open image-and-text AI model, with no extra training, to find survivors and flag hazards. Four-person course project: I ran and reviewed the evaluation missions, recorded the demo, and wrote documentation.</p>
+        <div class="nums"><div><b>75%</b><span>survivors found in unseen cities</span></div><div><b>100%</b><span>streets covered</span></div><div><b>0/10</b><span>crashes</span></div></div>
+        <div class="tags"><span>Python</span><span>Qwen2.5-VL</span><span>Webots</span><span>YOLOv8</span></div>
+        <a class="more" href="https://github.com/prabhasteja007/vlm-auto-drone" target="_blank" rel="noopener">View code <span>→</span></a>
+      </article>
     </div>
   </section>
 
@@ -426,15 +435,32 @@ footer{padding-block:24px 44px;text-align:center;font:400 12px var(--mono);lette
     c.globalAlpha=1;
     if(v.t>=1){c.font='400 10px '+tok('--mono');c.fillStyle=C.accent;c.textBaseline='alphabetic';c.fillText('3 SPOTS · DISEASE FOUND',v.w-150,v.h-12);}}
 
-  const D={btc:btcDraw,aws:awsDraw,roc:rocDraw,leaf:leafDraw};
-  vizzes.forEach(v=>{fit(v);if(v.kind==='btc')btcInit(v);if(v.kind==='leaf')leafInit(v);D[v.kind](v);});
+  // Drone: dot-matrix street grid, drone sweeps every street, survivors light up when found (6 of 8)
+  function droneInit(v){const n=4;v.sx=[];v.sy=[];for(let i=0;i<=n;i++){v.sx.push(.08+.84*i/n);v.sy.push(.32+.5*i/n);}
+    const pts=[];for(let r=0;r<=n;r++){const row=v.sx.map(x=>[x,v.sy[r]]);if(r%2)row.reverse();pts.push(...row);}
+    v.path=pts;v.surv=[];for(let k=0;k<8;k++){const r=k%(n+1),i=Math.floor(Math.random()*n),f=Math.random();v.surv.push({x:v.sx[i]+(v.sx[i+1]-v.sx[i])*f,y:v.sy[r]+(Math.random()<.5?-1:1)*.035,found:k<6});}}
+  function droneDraw(v){const c=v.ctx;c.clearRect(0,0,v.w,v.h);
+    const X=x=>x*v.w,Y=y=>y*v.h;
+    for(let x=G/2;x<v.w;x+=G)for(let y=G/2;y<v.h;y+=G){const onH=v.sy.some(s=>Math.abs(Y(s)-y)<G/2),onV=v.sx.some(s=>Math.abs(X(s)-x)<G/2)&&y>Y(v.sy[0])-G&&y<Y(v.sy[v.sy.length-1])+G;
+      dot(c,x,y,onH||onV?1.1:.7,onH||onV?C.muted:C.dot,onH||onV?.5:1);}
+    const e=v.t<1?v.t:1,P=v.path,seg=(P.length-1)*e,k=Math.min(P.length-2,Math.floor(seg)),f=seg-k;
+    const px=P[k][0]+(P[k+1][0]-P[k][0])*f,py=P[k][1]+(P[k+1][1]-P[k][1])*f;
+    for(let i=0;i<=k;i++){const a=P[i],b=i<k?P[i+1]:[px,py],len=Math.hypot(X(b[0])-X(a[0]),Y(b[1])-Y(a[1]));
+      for(let d=0;d<len;d+=G){const q=d/len;dot(c,X(a[0]+(b[0]-a[0])*q),Y(a[1]+(b[1]-a[1])*q),1.4,C.fg,.8);}}
+    const passed=s=>{for(let i=0;i<=k;i++){const a=P[i],b=i<k?P[i+1]:[px,py];if(Math.abs(a[1]-b[1])<1e-6&&Math.abs(a[1]-s.y)<.05&&s.x>=Math.min(a[0],b[0])&&s.x<=Math.max(a[0],b[0]))return true;}return false;};
+    v.surv.forEach(s=>{const hit=s.found&&passed(s);dot(c,X(s.x),Y(s.y),hit?2.8:1.6,hit?C.accent:C.muted,hit?1:.6);});
+    dot(c,X(px),Y(py),3.2,C.accent,1);
+    c.globalAlpha=1;if(v.t>=1){c.font='400 10px '+tok('--mono');c.fillStyle=C.accent;c.textBaseline='alphabetic';c.fillText('6 / 8 FOUND',12,v.h-8);}}
+
+  const D={btc:btcDraw,aws:awsDraw,roc:rocDraw,leaf:leafDraw,drone:droneDraw};
+  vizzes.forEach(v=>{fit(v);if(v.kind==='btc')btcInit(v);if(v.kind==='leaf')leafInit(v);if(v.kind==='drone')droneInit(v);D[v.kind](v);});
   const io=new IntersectionObserver(es=>es.forEach(e=>{const v=vizzes.find(z=>z.cv===e.target);v.vis=e.isIntersecting;if(v.vis&&!v.seen&&!reduce){v.seen=true;if(v.kind!=='btc')v.t=0;}kick();}),{threshold:.3});
   vizzes.forEach(v=>io.observe(v.cv));
   let vraf=0,last=0;
   function vloop(now){vraf=0;const dt=Math.min(64,now-(last||now));last=now;let more=false;
     vizzes.forEach(v=>{if(!v.vis||v.card.hidden)return;
       if(v.kind==='btc'){if(reduce)return;v.acc+=dt;const step=v.hover?45:140;while(v.acc>step){btcStep(v);v.acc-=step;}btcDraw(v);more=true;}
-      else if(v.t<1&&!reduce){v.t=Math.min(1,v.t+dt/(v.kind==='leaf'?1600:1100));D[v.kind](v);more=true;}});
+      else if(v.t<1&&!reduce){v.t=Math.min(1,v.t+dt/(v.kind==='leaf'?1600:v.kind==='drone'?3200:1100));D[v.kind](v);more=true;}});
     if(more)vraf=requestAnimationFrame(vloop);else last=0;}
   function kick(){if(!vraf)vraf=requestAnimationFrame(vloop);}
   addEventListener('resize',()=>vizzes.forEach(v=>{fit(v);if(v.kind==='btc')btcInit(v);D[v.kind](v);}));
