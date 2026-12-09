@@ -238,7 +238,7 @@ footer{padding-block:24px 44px;text-align:center;font:400 12px var(--mono);lette
       </div>
     </div>
     <div class="projects">
-      <article class="proj tile" data-tags="de ds dl">
+      <article class="proj tile" data-id="btc" data-tags="de ds dl da">
         <span class="kind">Real-time data</span>
         <div class="screen"><canvas data-viz="btc" aria-hidden="true"></canvas><span class="tag">Price feed · <b>●</b> anomaly</span><span class="hint">hover to speed up</span></div>
         <h3>Live Bitcoin Price Monitor</h3>
@@ -247,7 +247,7 @@ footer{padding-block:24px 44px;text-align:center;font:400 12px var(--mono);lette
         <div class="tags"><span>Kafka</span><span>Spark</span><span>Docker</span><span>Python</span></div>
         <a class="more" href="https://github.com/prabhasteja007/Real-Time-Bitcoin-Anomaly-Detection-Dashboard" target="_blank" rel="noopener">View code <span>→</span></a>
       </article>
-      <article class="proj tile" data-tags="de da">
+      <article class="proj tile" data-id="aws" data-tags="de da">
         <span class="kind">Cloud analytics</span>
         <div class="screen"><canvas data-viz="aws" aria-hidden="true"></canvas><span class="tag">Raw CSV → Parquet</span><span class="hint">hover to compress</span></div>
         <h3>Consumer Complaints on AWS</h3>
@@ -256,16 +256,7 @@ footer{padding-block:24px 44px;text-align:center;font:400 12px var(--mono);lette
         <div class="tags"><span>AWS</span><span>SQL</span><span>Python</span><span>Power BI</span></div>
         <a class="more" href="https://github.com/prabhasteja007/aws-complaints-pipeline" target="_blank" rel="noopener">View code <span>→</span></a>
       </article>
-      <article class="proj tile" data-tags="ds da">
-        <span class="kind">Healthcare</span>
-        <div class="screen"><canvas data-viz="roc" aria-hidden="true"></canvas><span class="tag">ROC curve · AUC <b>0.76</b></span><span class="hint">hover to redraw</span></div>
-        <h3>Diabetes Risk Prediction</h3>
-        <p>Used a national CDC health survey to predict diabetes risk and rank the factors that matter most, such as age and BMI, so screening can focus on the people most at risk.</p>
-        <div class="nums"><div><b>0.76</b><span>model score (AUC)</span></div><div><b>3</b><span>models compared</span></div><div><b>5</b><span>top risk factors</span></div></div>
-        <div class="tags"><span>Python</span><span>scikit-learn</span><span>XGBoost</span></div>
-        <a class="more" href="https://github.com/prabhasteja007/Disease-Risk-Prediction-BRFSS" target="_blank" rel="noopener">View code <span>→</span></a>
-      </article>
-      <article class="proj tile" data-tags="dl de da">
+      <article class="proj tile" data-id="crop" data-tags="de ds dl da">
         <span class="kind">Computer vision</span>
         <div class="screen"><canvas data-viz="leaf" aria-hidden="true"></canvas><span class="tag">Leaf scan</span><span class="hint">hover to rescan</span></div>
         <h3>Crop Disease Detection</h3>
@@ -274,7 +265,16 @@ footer{padding-block:24px 44px;text-align:center;font:400 12px var(--mono);lette
         <div class="tags"><span>PyTorch</span><span>SQL Server</span><span>Power BI</span></div>
         <a class="more" href="https://github.com/prabhasteja007/Plant-Disease-Classification" target="_blank" rel="noopener">View code <span>→</span></a>
       </article>
-      <article class="proj tile" data-tags="ds dl">
+      <article class="proj tile" data-id="brfss" data-tags="ds da">
+        <span class="kind">Healthcare</span>
+        <div class="screen"><canvas data-viz="roc" aria-hidden="true"></canvas><span class="tag">ROC curve · AUC <b>0.76</b></span><span class="hint">hover to redraw</span></div>
+        <h3>Diabetes Risk Prediction</h3>
+        <p>Used a national CDC health survey to predict diabetes risk and rank the factors that matter most, such as age and BMI, so screening can focus on the people most at risk.</p>
+        <div class="nums"><div><b>0.76</b><span>model score (AUC)</span></div><div><b>3</b><span>models compared</span></div><div><b>5</b><span>top risk factors</span></div></div>
+        <div class="tags"><span>Python</span><span>scikit-learn</span><span>XGBoost</span></div>
+        <a class="more" href="https://github.com/prabhasteja007/Disease-Risk-Prediction-BRFSS" target="_blank" rel="noopener">View code <span>→</span></a>
+      </article>
+      <article class="proj tile" data-id="drone" data-tags="ds dl">
         <span class="kind">Team project · Generative AI</span>
         <div class="screen"><canvas data-viz="drone" aria-hidden="true"></canvas><span class="tag">Street sweep · <b>●</b> survivor</span><span class="hint">hover to refly</span></div>
         <h3>Search-and-Rescue Drone with a Vision AI</h3>
@@ -467,13 +467,15 @@ footer{padding-block:24px 44px;text-align:center;font:400 12px var(--mono);lette
   matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{readC();hot=tok('--dot-hot');vizzes.forEach(v=>D[v.kind](v));});
   document.fonts&&document.fonts.ready.then(()=>vizzes.forEach(v=>D[v.kind](v)));
   // project filter
+  // strongest project for each category shows first
+  const RANK={all:['btc','aws','crop','brfss','drone'],de:['aws','btc','crop'],ds:['brfss','btc','crop','drone'],dl:['crop','drone','btc'],da:['aws','crop','brfss','btc']};
   const btns=[...document.querySelectorAll('.filter button')], cards=[...document.querySelectorAll('.proj')];
   btns.forEach(b=>b.addEventListener('click',()=>{
     const f=b.dataset.f;
     btns.forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
     cards.forEach(c=>c.classList.add('fade'));
     setTimeout(()=>{
-      cards.forEach(c=>{c.hidden=!(f==='all'||c.dataset.tags.split(' ').includes(f));});
+      cards.forEach(c=>{c.hidden=!(f==='all'||c.dataset.tags.split(' ').includes(f));const r=(RANK[f]||[]).indexOf(c.dataset.id);c.style.order=r<0?99:r;});
       requestAnimationFrame(()=>requestAnimationFrame(()=>cards.forEach(c=>c.classList.remove('fade'))));
       vizzes.forEach(v=>{if(!v.card.hidden){fit(v);if(v.kind==='btc')btcInit(v);D[v.kind](v);}});kick();
     },reduce?0:220);
